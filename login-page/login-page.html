@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Page</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+    }
+
+    .login-container {
+      background: #fff;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 350px;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(-20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .login-container h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .login-container label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .login-container input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+
+    .login-container input:focus {
+      border-color: #4facfe;
+      outline: none;
+      box-shadow: 0 0 5px rgba(79,172,254,0.5);
+    }
+
+    .login-container button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #4facfe;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .login-container button:hover {
+      background: #00c6ff;
+    }
+
+    .extra {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .extra a {
+      color: #4facfe;
+      text-decoration: none;
+    }
+
+    .extra a:hover {
+      text-decoration: underline;
+    }
+
+    #error {
+      color: red;
+      text-align: center;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<bodyx>
+  <div class="login-container">
+    <h2>Login</h2>
+    <form id="login-form">
+
+      <label for="useremail">Email</label>
+      <input type="email" id="useremail" placeholder="Enter email" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="****" required>
+
+      <button type="submit" id="btn">Login</button>
+      <p id="error"></p>
+
+      <div class="extra">
+        <p>Don’t have an account? <a href="signup-page.html">Sign Up</a></p>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const formEl = document.getElementById("login-form");
+    const emailEl = document.getElementById("useremail");
+    const passwordEl = document.getElementById("password");
+    const btn = document.getElementById("btn");
+    const error = document.getElementById("error");
+
+    // LOGIN FUNCTION
+    async function login(email, password) {
+      const users = JSON.parse(localStorage.getItem("users")) || [];
+
+      
+      const user = users.find((u) => u.email === email);
+
+      if (!user || user.password !== password) {
+        error.textContent = "Email or password is incorrect";
+        return;
+      }
+
+      try {
+        btn.textContent = "Processing...";
+        btn.disabled = true;
+
+        
+        localStorage.setItem("loggedInUser", JSON.stringify(user));
+
+        alert(`Welcome back ${user.firstName || ""}! Redirecting...`);
+        window.location.href = "login-page-dashboard.html"; // ✅ match your dashboard file
+      } catch (err) {
+        console.error(err);
+        error.textContent = "Something went wrong. Try again.";
+      } finally {
+        btn.textContent = "Login";
+        btn.disabled = false;
+      }
+    }
+
+    // HANDLE FORM SUBMIT
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      error.textContent = "";
+
+      const email = emailEl.value.trim();
+      const password = passwordEl.value.trim();
+
+      if (!email) {
+        error.textContent = "Email is required";
+        return;
+      }
+      if (!password) {
+        error.textContent = "Password is required";
+        return;
+      }
+
+      login(email, password);
+    });
+  </script>
+</body>
+</html>

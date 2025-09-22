@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introduction to Fire base</title>
+</head>
+<body>
+   <h1>Welcome to Firebase</h1>
+   <button id="test">Test function</button>
+   <script type="module">
+      // Import the functions you need from the SDKs you need
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+      import { getAuth, createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+      // TODO: Add SDKs for Firebase products that you want to use
+      // https://firebase.google.com/docs/web/setup#available-libraries
+      
+      // Your web app's Firebase configuration
+      // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyAYSB3PE5nN6QD4-CgZNjH6I0Fmtb3m7hc",
+  authDomain: "gidiz-1e93b.firebaseapp.com",
+  projectId: "gidiz-1e93b",
+  storageBucket: "gidiz-1e93b.firebasestorage.app",
+  messagingSenderId: "608228877921",
+  appId: "1:608228877921:web:4c2d0125e7428513b8ac20",
+  measurementId: "G-6DZYW37WDG"
+};
+      
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+
+      //ElEMENTS
+      const testEl=document.getElementById("test")
+
+      const signup=async ()=>{
+         console.log("signing up...")
+         try{
+            const userCredentials=await
+            createUserWithEmailAndPassword(auth, "gideononi@gmail.com","12345678")
+            console.log(userCredentials);
+
+            console.log(userCredentials.user);
+            
+            
+         }catch(error){
+            console.log(error);
+            
+         }finally{
+            console.log("DONE!");
+            
+         }
+         
+      }
+
+      testEl.addEventListener("click",signup)
+         </script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instagram Signup</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5);
+    }
+
+    .signup-container {
+      background: #fff;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 380px;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(-20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .signup-container h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .signup-container label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .signup-container input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+
+    .signup-container input:focus {
+      border-color: #d62976;
+      outline: none;
+      box-shadow: 0 0 5px rgba(214,41,118,0.5);
+    }
+
+    .signup-container button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .signup-container button:hover {
+      opacity: 0.9;
+    }
+
+    .extra {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .extra a {
+      color: #d62976;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .extra a:hover {
+      text-decoration: underline;
+    }
+
+    #error-message {
+      color: red;
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="signup-container">
+    <h2>Sign Up</h2>
+    <form id="signup-form">
+      <label for="firstName">First Name</label>
+      <input type="text" id="firstName" placeholder="Enter your first name" required>
+
+      <label for="lastName">Last Name</label>
+      <input type="text" id="lastName" placeholder="Enter your last name" required>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="Enter your email" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter password" required>
+
+      <p id="error-message"></p>
+
+      <button type="submit" id="signup-btn">Sign Up</button>
+
+      <div class="extra">
+        <p>Already have an account? <a href="login-page.html">Login</a></p>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const baseUrl = "https://dummyjson.com";
+    const emailEl = document.getElementById("email");
+    const signupFormEl = document.getElementById("signup-form");
+    const firstNameEl = document.getElementById("firstName");
+    const lastNameEl = document.getElementById("lastName");
+    const passwordEl = document.getElementById("password");
+    const errorMessage = document.getElementById("error-message");
+    const signupBtnEl = document.getElementById("signup-btn");
+
+    class User {
+      constructor(email, firstName, lastName, password) {
+        this.email = email;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.password = password;
+      }
+
+      async signup() {
+        const users = JSON.parse(localStorage.getItem("users")) || [];
+        const userExist = users.find((ele) => ele.email === this.email);
+        if (userExist) {
+          errorMessage.textContent = "Email already exists";
+          return;
+        }
+
+        const user = {
+          firstName: this.firstName,
+          lastName: this.lastName,
+          email: this.email,
+          password: this.password
+        };
+
+        signupBtnEl.textContent = "Processing...";
+        signupBtnEl.disabled = true;
+
+        try {
+          // Fake API call
+          const res = await fetch(`${baseUrl}/users/add`, {
+            method: "POST",
+            body: JSON.stringify(user),
+            headers: { "Content-Type": "application/json" }
+          });
+
+          const data = await res.json();
+          console.log("API response:", data);
+
+          // Save to localStorage
+          users.push(user);
+          localStorage.setItem("users", JSON.stringify(users));
+
+          alert("Signup successful! Redirecting to login...");
+          window.location.href = "login-page.html";
+        } catch (error) {
+          console.error(error);
+          errorMessage.textContent = "Something went wrong. Try again!";
+        } finally {
+          signupBtnEl.textContent = "Sign Up";
+          signupBtnEl.disabled = false;
+        }
+      }
+    }
+
+    const handleSignup = () => {
+      errorMessage.textContent = "";
+      if (!emailEl.value) return errorMessage.textContent = "Email is required";
+      if (!firstNameEl.value) return errorMessage.textContent = "First name is required";
+      if (!lastNameEl.value) return errorMessage.textContent = "Last name is required";
+      if (!passwordEl.value) return errorMessage.textContent = "Password is required";
+
+      new User(emailEl.value, firstNameEl.value, lastNameEl.value, passwordEl.value).signup();
+    };
+
+    signupFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleSignup();
+    });
+  </script>
+</body>
+</html>
